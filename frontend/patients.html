@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Patients - MOHID Medical Services</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: Arial, sans-serif; background: #f0f4f8; }
+
+    .navbar {
+      background: #1a5276;
+      color: white;
+      padding: 15px 30px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+    .navbar h1 { font-size: 22px; }
+    .navbar span { font-size: 13px; opacity: 0.8; }
+
+    .nav-links {
+      background: #2e86c1;
+      display: flex;
+      gap: 5px;
+      padding: 10px 30px;
+    }
+    .nav-links a {
+      color: white;
+      text-decoration: none;
+      padding: 8px 18px;
+      border-radius: 5px;
+      font-size: 14px;
+    }
+    .nav-links a:hover, .nav-links a.active { background: #1a5276; }
+
+    .container { max-width: 1100px; margin: 30px auto; padding: 0 20px; }
+
+    .section {
+      background: white;
+      border-radius: 10px;
+      padding: 25px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .section h2 {
+      color: #1a5276;
+      margin-bottom: 20px;
+      font-size: 18px;
+      border-bottom: 2px solid #eee;
+      padding-bottom: 10px;
+    }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-group label { font-size: 13px; font-weight: bold; color: #444; }
+    .form-group input, .form-group select {
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    .form-group input:focus {
+      outline: none;
+      border-color: #2e86c1;
+    }
+
+    .btn {
+      padding: 10px 25px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: bold;
+      transition: opacity 0.2s;
+    }
+    .btn:hover { opacity: 0.85; }
+    .btn-primary { background: #2e86c1; color: white; }
+    .btn-danger  { background: #e74c3c; color: white; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th { background: #1a5276; color: white; padding: 10px; text-align: left; }
+    td { padding: 10px; border-bottom: 1px solid #eee; }
+    tr:hover { background: #f8f9fa; }
+
+    .alert {
+      padding: 12px 18px;
+      border-radius: 6px;
+      margin-bottom: 15px;
+      font-size: 14px;
+      display: none;
+    }
+    .alert-success { background: #d5f5e3; color: #1e8449; border-left: 4px solid #27ae60; }
+    .alert-error   { background: #fdecea; color: #c0392b; border-left: 4px solid #e74c3c; }
+
+    .mt-15 { margin-top: 15px; }
+    .badge {
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+      background: #d5f5e3;
+      color: #1e8449;
+    }
+  </style>
+</head>
+<body>
+
+<div class="navbar">
+  🏥
+  <div>
+    <h1>MOHID Medical Services</h1>
+    <span>Hospital Patient Flow & Billing System</span>
+  </div>
+</div>
+
+<div class="nav-links">
+  <a href="index.html">🏠 Dashboard</a>
+  <a href="patients.html" class="active">👤 Patients</a>
+  <a href="admissions.html">🛏️ Admissions</a>
+  <a href="billing.html">💰 Billing</a>
+  <a href="search.html">🔍 Search</a>
+</div>
+
+<div class="container">
+
+  <!-- REGISTER PATIENT FORM -->
+  <div class="section">
+    <h2>👤 Register New Patient</h2>
+
+    <div id="alertBox" class="alert"></div>
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Full Name *</label>
+        <input type="text" id="fullName" placeholder="e.g. Ahmed Raza">
+      </div>
+      <div class="form-group">
+        <label>CNIC *</label>
+        <input type="text" id="cnic" placeholder="e.g. 3520112345671" maxlength="13">
+      </div>
+      <div class="form-group">
+        <label>Date of Birth *</label>
+        <input type="date" id="dob">
+      </div>
+      <div class="form-group">
+        <label>Contact Number</label>
+        <input type="text" id="contact" placeholder="e.g. 03001234567">
+      </div>
+      <div class="form-group">
+        <label>Blood Group</label>
+        <select id="bloodGroup">
+          <option value="">-- Select --</option>
+          <option>A+</option>
+          <option>A-</option>
+          <option>B+</option>
+          <option>B-</option>
+          <option>O+</option>
+          <option>O-</option>
+          <option>AB+</option>
+          <option>AB-</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="mt-15">
+      <button class="btn btn-primary" onclick="registerPatient()">
+        ➕ Register Patient
+      </button>
+    </div>
+  </div>
+
+  <!-- PATIENTS TABLE -->
+  <div class="section">
+    <h2>📋 All Registered Patients</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Full Name</th>
+          <th>CNIC</th>
+          <th>Date of Birth</th>
+          <th>Contact</th>
+          <th>Blood Group</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="patientsTable">
+        <tr>
+          <td>1</td>
+          <td>Ahmed Raza</td>
+          <td>3520112345671</td>
+          <td>1980-05-15</td>
+          <td>03001234567</td>
+          <td>A+</td>
+          <td><span class="badge">Registered</span></td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td>Fatima Malik</td>
+          <td>3520198765432</td>
+          <td>1995-08-22</td>
+          <td>03009876543</td>
+          <td>B+</td>
+          <td><span class="badge">Registered</span></td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td>Usman Tariq</td>
+          <td>3520155544433</td>
+          <td>1970-11-30</td>
+          <td>03005554443</td>
+          <td>O-</td>
+          <td><span class="badge">Registered</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<script>
+  // Store patients in memory
+  let patients = [
+    { id: 1, name: 'Ahmed Raza',   cnic: '3520112345671', dob: '1980-05-15', contact: '03001234567', blood: 'A+' },
+    { id: 2, name: 'Fatima Malik', cnic: '3520198765432', dob: '1995-08-22', contact: '03009876543', blood: 'B+' },
+    { id: 3, name: 'Usman Tariq',  cnic: '3520155544433', dob: '1970-11-30', contact: '03005554443', blood: 'O-' },
+  ];
+
+  function showAlert(msg, type) {
+    const box = document.getElementById('alertBox');
+    box.textContent = msg;
+    box.className = 'alert alert-' + type;
+    box.style.display = 'block';
+    setTimeout(() => box.style.display = 'none', 3000);
+  }
+
+  function registerPatient() {
+    const name    = document.getElementById('fullName').value.trim();
+    const cnic    = document.getElementById('cnic').value.trim();
+    const dob     = document.getElementById('dob').value;
+    const contact = document.getElementById('contact').value.trim();
+    const blood   = document.getElementById('bloodGroup').value;
+
+    // Validation
+    if (!name || !cnic || !dob) {
+      showAlert('❌ Please fill in Name, CNIC, and Date of Birth!', 'error');
+      return;
+    }
+    if (cnic.length !== 13 || isNaN(cnic)) {
+      showAlert('❌ CNIC must be exactly 13 digits!', 'error');
+      return;
+    }
+    // CNIC duplicate check
+    if (patients.find(p => p.cnic === cnic)) {
+      showAlert('❌ A patient with this CNIC already exists!', 'error');
+      return;
+    }
+
+    // Add patient
+    const newId = patients.length + 1;
+    patients.push({ id: newId, name, cnic, dob, contact, blood });
+
+    // Add to table
+    const tbody = document.getElementById('patientsTable');
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${newId}</td>
+      <td>${name}</td>
+      <td>${cnic}</td>
+      <td>${dob}</td>
+      <td>${contact}</td>
+      <td>${blood}</td>
+      <td><span class="badge">Registered</span></td>
+    `;
+    tbody.appendChild(tr);
+
+    // Clear form
+    document.getElementById('fullName').value = '';
+    document.getElementById('cnic').value = '';
+    document.getElementById('dob').value = '';
+    document.getElementById('contact').value = '';
+    document.getElementById('bloodGroup').value = '';
+
+    showAlert('✅ Patient registered successfully!', 'success');
+  }
+</script>
+
+</body>
+</html>

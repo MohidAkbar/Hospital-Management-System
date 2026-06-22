@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Search - MOHID Medical Services</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: Arial, sans-serif; background: #f0f4f8; }
+
+    .navbar {
+      background: #1a5276;
+      color: white;
+      padding: 15px 30px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+    .navbar h1 { font-size: 22px; }
+    .navbar span { font-size: 13px; opacity: 0.8; }
+
+    .nav-links {
+      background: #2e86c1;
+      display: flex;
+      gap: 5px;
+      padding: 10px 30px;
+    }
+    .nav-links a {
+      color: white;
+      text-decoration: none;
+      padding: 8px 18px;
+      border-radius: 5px;
+      font-size: 14px;
+    }
+    .nav-links a:hover, .nav-links a.active { background: #1a5276; }
+
+    .container { max-width: 1100px; margin: 30px auto; padding: 0 20px; }
+
+    .section {
+      background: white;
+      border-radius: 10px;
+      padding: 25px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .section h2 {
+      color: #1a5276;
+      margin-bottom: 20px;
+      font-size: 18px;
+      border-bottom: 2px solid #eee;
+      padding-bottom: 10px;
+    }
+
+    .search-box {
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+    }
+    .search-box input {
+      flex: 1;
+      padding: 12px 15px;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+    .search-box input:focus {
+      outline: none;
+      border-color: #2e86c1;
+    }
+
+    .btn {
+      padding: 12px 30px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: bold;
+      transition: opacity 0.2s;
+    }
+    .btn:hover { opacity: 0.85; }
+    .btn-primary { background: #2e86c1; color: white; }
+    .btn-success { background: #27ae60; color: white; }
+
+    .patient-card {
+      background: #f8f9fa;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1fr;
+      gap: 15px;
+      border-left: 5px solid #2e86c1;
+    }
+    .patient-card .info-item label {
+      font-size: 11px;
+      text-transform: uppercase;
+      color: #888;
+      display: block;
+    }
+    .patient-card .info-item span {
+      font-size: 15px;
+      font-weight: bold;
+      color: #333;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th { background: #1a5276; color: white; padding: 10px; text-align: left; }
+    td { padding: 10px; border-bottom: 1px solid #eee; }
+    tr:hover { background: #f8f9fa; }
+
+    .highlight { background: #fff3cd !important; }
+
+    .alert {
+      padding: 12px 18px;
+      border-radius: 6px;
+      margin-bottom: 15px;
+      font-size: 14px;
+      display: none;
+    }
+    .alert-success { background: #d5f5e3; color: #1e8449; border-left: 4px solid #27ae60; }
+    .alert-error   { background: #fdecea; color: #c0392b; border-left: 4px solid #e74c3c; }
+    .alert-info    { background: #d6eaf8; color: #1a5276; border-left: 4px solid #2e86c1; }
+
+    .badge {
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+    .badge-active   { background: #d5f5e3; color: #1e8449; }
+    .badge-discharged { background: #fdebd0; color: #d35400; }
+    .badge-insurance { background: #d6eaf8; color: #1a5276; }
+    .badge-copay    { background: #fdecea; color: #c0392b; }
+
+    .total-row {
+      font-weight: bold;
+      background: #e8f6f3;
+    }
+    .total-row td { border-top: 2px solid #1a5276; }
+
+    .hidden { display: none; }
+    .mt-15 { margin-top: 15px; }
+    .flex-between { display: flex; justify-content: space-between; align-items: center; }
+  </style>
+</head>
+<body>
+
+<div class="navbar">
+  🏥
+  <div>
+    <h1>MOHID Medical Services</h1>
+    <span>Hospital Patient Flow & Billing System</span>
+  </div>
+</div>
+
+<div class="nav-links">
+  <a href="index.html">🏠 Dashboard</a>
+  <a href="patients.html">👤 Patients</a>
+  <a href="admissions.html">🛏️ Admissions</a>
+  <a href="billing.html">💰 Billing</a>
+  <a href="search.html" class="active">🔍 Search</a>
+</div>
+
+<div class="container">
+
+  <!-- SEARCH BOX -->
+  <div class="section">
+    <h2>🔍 Search Patient by CNIC</h2>
+    <div id="alertBox" class="alert"></div>
+
+    <div class="search-box">
+      <input 
+        type="text" 
+        id="searchCNIC" 
+        placeholder="Enter 13-digit CNIC (e.g. 3520112345671)" 
+        maxlength="13"
+        onkeypress="if(event.key === 'Enter') searchPatient()"
+      >
+      <button class="btn btn-primary" onclick="searchPatient()">
+        🔍 Search
+      </button>
+      <button class="btn btn-success" onclick="showAll()">
+        📋 Show All
+      </button>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="resultsArea" class="hidden">
+    <!-- Patient Info Card -->
+    <div class="patient-card" id="patientCard"></div>
+
+    <!-- Admission & Billing Details -->
+    <div class="section">
+      <h2>💰 Consolidated Bill</h2>
+      <div class="flex-between mt-15" style="margin-bottom:15px">
+        <span>Insurance Panel: <strong id="insurancePanel">-</strong></span>
+        <span>Authorized Limit: <strong id="authLimit">-</strong></span>
+        <span>Pre-Auth Status: <span id="authStatus" class="badge badge-insurance">-</span></span>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Department</th>
+            <th>Service</th>
+            <th>Qty</th>
+            <th>Charged</th>
+            <th>Insurance Pays</th>
+            <th>Patient Copay</th>
+            <th>Posted By</th>
+          </tr>
+        </thead>
+        <tbody id="billTable"></tbody>
+        <tfoot id="billFooter"></tfoot>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // Full patient database (matches your SQL sample data)
+  const patientDB = {
+    '3520112345671': {
+      id: 1,
+      name: 'Ahmed Raza',
+      cnic: '3520112345671',
+      dob: '1980-05-15',
+      contact: '03001234567',
+      blood: 'A+',
+      admissionId: 1,
+      admittedOn: '2025-01-10 09:00',
+      status: 'Active',
+      currentDept: 'General Ward',
+      insurancePanel: 'Jubilee Insurance',
+      authLimit: 'Rs. 50,000',
+      authStatus: 'Approved',
+      billItems: [
+        { date: '2025-01-10', dept: 'Cardiology', service: 'ECG Test', qty: 1, charged: 1500, insurance: 1200, copay: 300, postedBy: 'Nurse_Ayesha' },
+        { date: '2025-01-11', dept: 'Cardiology', service: 'Consultation Fee', qty: 2, charged: 4000, insurance: 3600, copay: 400, postedBy: 'Nurse_Ayesha' },
+        { date: '2025-01-13', dept: 'ICU', service: 'ICU Daily Charge', qty: 3, charged: 45000, insurance: 36000, copay: 9000, postedBy: 'Nurse_Zara' },
+        { date: '2025-01-15', dept: 'General Ward', service: 'X-Ray Chest', qty: 1, charged: 2500, insurance: 0, copay: 2500, postedBy: 'Nurse_Ayesha' },
+      ]
+    },
+    '3520198765432': {
+      id: 2,
+      name: 'Fatima Malik',
+      cnic: '3520198765432',
+      dob: '1995-08-22',
+      contact: '03009876543',
+      blood: 'B+',
+      admissionId: 2,
+      admittedOn: '2025-01-20 11:00',
+      status: 'Discharged',
+      currentDept: 'Orthopedics',
+      insurancePanel: 'EFU Health',
+      authLimit: 'Rs. 60,000',
+      authStatus: 'Approved',
+      billItems: [
+        { date: '2025-01-21', dept: 'Orthopedics', service: 'Operation Theatre', qty: 1, charged: 50000, insurance: 0, copay: 50000, postedBy: 'Nurse_Hina' },
+      ]
+    },
+    '3520155544433': {
+      id: 3,
+      name: 'Usman Tariq',
+      cnic: '3520155544433',
+      dob: '1970-11-30',
+      contact: '03005554443',
+      blood: 'O-',
+      admissionId: 3,
+      admittedOn: '2025-02-01 08:00',
+      status: 'Active',
+      currentDept: 'Oncology',
+      insurancePanel: 'State Life',
+      authLimit: 'Rs. 40,000',
+      authStatus: 'Approved',
+      billItems: [
+        { date: '2025-02-02', dept: 'Oncology', service: 'Blood Panel Test', qty: 2, charged: 7000, insurance: 6000, copay: 1000, postedBy: 'Nurse_Zara' },
+      ]
+    }
+  };
+
+  function showAlert(msg, type) {
+    const box = document.getElementById('alertBox');
+    box.textContent = msg;
+    box.className = 'alert alert-' + type;
+    box.style.display = 'block';
+    setTimeout(() => box.style.display = 'none', 4000);
+  }
+
+  function displayPatient(patient) {
+    document.getElementById('resultsArea').classList.remove('hidden');
+
+    // Patient Card
+    document.getElementById('patientCard').innerHTML = `
+      <div class="info-item">
+        <label>Patient Name</label>
+        <span>${patient.name}</span>
+      </div>
+      <div class="info-item">
+        <label>CNIC</label>
+        <span>${patient.cnic}</span>
+      </div>
+      <div class="info-item">
+        <label>Admission #</label>
+        <span>${patient.admissionId}</span>
+      </div>
+      <div class="info-item">
+        <label>Status</label>
+        <span class="badge ${patient.status === 'Active' ? 'badge-active' : 'badge-discharged'}">${patient.status}</span>
+      </div>
+      <div class="info-item">
+        <label>Date of Birth</label>
+        <span>${patient.dob}</span>
+      </div>
+      <div class="info-item">
+        <label>Contact</label>
+        <span>${patient.contact}</span>
+      </div>
+      <div class="info-item">
+        <label>Blood Group</label>
+        <span>${patient.blood}</span>
+      </div>
+      <div class="info-item">
+        <label>Current Dept</label>
+        <span>${patient.currentDept}</span>
+      </div>
+    `;
+
+    // Insurance Info
+    document.getElementById('insurancePanel').textContent = patient.insurancePanel;
+    document.getElementById('authLimit').textContent = patient.authLimit;
+    const authEl = document.getElementById('authStatus');
+    authEl.textContent = patient.authStatus;
+    authEl.className = 'badge ' + (patient.authStatus === 'Approved' ? 'badge-insurance' : 'badge-copay');
+
+    // Bill Table
+    const billBody = document.getElementById('billTable');
+    billBody.innerHTML = '';
+    let totalCharged = 0, totalInsurance = 0, totalCopay = 0;
+
+    patient.billItems.forEach(item => {
+      totalCharged += item.charged;
+      totalInsurance += item.insurance;
+      totalCopay += item.copay;
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${item.date}</td>
+        <td>${item.dept}</td>
+        <td>${item.service}</td>
+        <td>${item.qty}</td>
+        <td>Rs. ${item.charged.toLocaleString()}</td>
+        <td>Rs. ${item.insurance.toLocaleString()}</td>
+        <td>Rs. ${item.copay.toLocaleString()}</td>
+        <td>${item.postedBy}</td>
+      `;
+      billBody.appendChild(tr);
+    });
+
+    // Footer Totals
+    const breached = totalCharged > 50000;
+    document.getElementById('billFooter').innerHTML = `
+      <tr class="total-row">
+        <td colspan="4"><strong>TOTALS</strong></td>
+        <td><strong>Rs. ${totalCharged.toLocaleString()}</strong></td>
+        <td><strong>Rs. ${totalInsurance.toLocaleString()}</strong></td>
+        <td><strong>Rs. ${totalCopay.toLocaleString()}</strong></td>
+        <td></td>
+      </tr>
+      ${breached ? `
+      <tr style="background:#fdecea;">
+        <td colspan="8" style="text-align:center;color:#c0392b;font-weight:bold;">
+          ⚠️ PRE-AUTHORIZATION LIMIT BREACHED! Limit: Rs. 50,000 | Charged: Rs. ${totalCharged.toLocaleString()}
+        </td>
+      </tr>` : ''}
+    `;
+
+    window.scrollTo({ top: document.getElementById('resultsArea').offsetTop - 20, behavior: 'smooth' });
+  }
+
+  function searchPatient() {
+    const cnic = document.getElementById('searchCNIC').value.trim();
+
+    if (!cnic) {
+      showAlert('❌ Please enter a CNIC!', 'error');
+      return;
+    }
+    if (cnic.length !== 13 || isNaN(cnic)) {
+      showAlert('❌ CNIC must be exactly 13 digits!', 'error');
+      return;
+    }
+
+    const patient = patientDB[cnic];
+    if (!patient) {
+      showAlert('❌ No patient found with this CNIC!', 'error');
+      document.getElementById('resultsArea').classList.add('hidden');
+      return;
+    }
+
+    showAlert(`✅ Found: ${patient.name} — Admission #${patient.admissionId}`, 'success');
+    displayPatient(patient);
+  }
+
+  function showAll() {
+    document.getElementById('searchCNIC').value = '';
+    const firstPatient = patientDB['3520112345671'];
+    showAlert('📋 Showing Ahmed Raza (Scenario 1). Search by CNIC for others.', 'info');
+    displayPatient(firstPatient);
+  }
+</script>
+
+</body>
+</html>

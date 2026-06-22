@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admissions - MOHID Medical Services</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: Arial, sans-serif; background: #f0f4f8; }
+
+    .navbar {
+      background: #1a5276;
+      color: white;
+      padding: 15px 30px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+    .navbar h1 { font-size: 22px; }
+    .navbar span { font-size: 13px; opacity: 0.8; }
+
+    .nav-links {
+      background: #2e86c1;
+      display: flex;
+      gap: 5px;
+      padding: 10px 30px;
+    }
+    .nav-links a {
+      color: white;
+      text-decoration: none;
+      padding: 8px 18px;
+      border-radius: 5px;
+      font-size: 14px;
+    }
+    .nav-links a:hover, .nav-links a.active { background: #1a5276; }
+
+    .container { max-width: 1100px; margin: 30px auto; padding: 0 20px; }
+
+    .section {
+      background: white;
+      border-radius: 10px;
+      padding: 25px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .section h2 {
+      color: #1a5276;
+      margin-bottom: 20px;
+      font-size: 18px;
+      border-bottom: 2px solid #eee;
+      padding-bottom: 10px;
+    }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; }
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-group label { font-size: 13px; font-weight: bold; color: #444; }
+    .form-group select, .form-group input {
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+
+    .btn {
+      padding: 10px 25px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: bold;
+      transition: opacity 0.2s;
+    }
+    .btn:hover { opacity: 0.85; }
+    .btn-primary { background: #2e86c1; color: white; }
+    .btn-success { background: #27ae60; color: white; }
+    .btn-warning { background: #f39c12; color: white; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th { background: #1a5276; color: white; padding: 10px; text-align: left; }
+    td { padding: 10px; border-bottom: 1px solid #eee; }
+    tr:hover { background: #f8f9fa; }
+
+    .alert {
+      padding: 12px 18px;
+      border-radius: 6px;
+      margin-bottom: 15px;
+      font-size: 14px;
+      display: none;
+    }
+    .alert-success { background: #d5f5e3; color: #1e8449; border-left: 4px solid #27ae60; }
+    .alert-error   { background: #fdecea; color: #c0392b; border-left: 4px solid #e74c3c; }
+
+    .badge {
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+    .badge-active   { background: #d5f5e3; color: #1e8449; }
+    .badge-discharged { background: #fdebd0; color: #d35400; }
+    .mt-15 { margin-top: 15px; }
+  </style>
+</head>
+<body>
+
+<div class="navbar">
+  🏥
+  <div>
+    <h1>MOHID Medical Services</h1>
+    <span>Hospital Patient Flow & Billing System</span>
+  </div>
+</div>
+
+<div class="nav-links">
+  <a href="index.html">🏠 Dashboard</a>
+  <a href="patients.html">👤 Patients</a>
+  <a href="admissions.html" class="active">🛏️ Admissions</a>
+  <a href="billing.html">💰 Billing</a>
+  <a href="search.html">🔍 Search</a>
+</div>
+
+<div class="container">
+
+  <!-- ADMIT PATIENT FORM -->
+  <div class="section">
+    <h2>🛏️ Admit a Patient</h2>
+    <div id="alertBox" class="alert"></div>
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Select Patient *</label>
+        <select id="patientSelect">
+          <option value="">-- Choose Patient --</option>
+          <option value="1">Ahmed Raza (3520112345671)</option>
+          <option value="2">Fatima Malik (3520198765432)</option>
+          <option value="3">Usman Tariq (3520155544433)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Department *</label>
+        <select id="departmentSelect">
+          <option value="">-- Choose Department --</option>
+          <option value="1">Cardiology</option>
+          <option value="2">ICU</option>
+          <option value="3">Orthopedics</option>
+          <option value="4">Oncology</option>
+          <option value="5">Pediatrics</option>
+          <option value="6">General Ward</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Insurance Panel</label>
+        <select id="panelSelect">
+          <option value="">-- Choose Panel --</option>
+          <option value="1">Jubilee Insurance</option>
+          <option value="2">EFU Health</option>
+          <option value="3">State Life</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="mt-15">
+      <button class="btn btn-primary" onclick="admitPatient()">
+        ➕ Admit Patient
+      </button>
+    </div>
+  </div>
+
+  <!-- ACTIVE ADMISSIONS TABLE -->
+  <div class="section">
+    <h2>📋 All Admissions</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Admission #</th>
+          <th>Patient Name</th>
+          <th>Department</th>
+          <th>Admitted On</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="admissionsTable">
+        <tr>
+          <td>1</td>
+          <td>Ahmed Raza</td>
+          <td>General Ward</td>
+          <td>2025-01-10 09:00</td>
+          <td><span class="badge badge-active">Active</span></td>
+          <td><button class="btn btn-warning" style="padding:5px 12px;font-size:12px" onclick="dischargePatient(1)">Discharge</button></td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td>Fatima Malik</td>
+          <td>Orthopedics</td>
+          <td>2025-01-20 11:00</td>
+          <td><span class="badge badge-discharged">Discharged</span></td>
+          <td>-</td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td>Usman Tariq</td>
+          <td>Oncology</td>
+          <td>2025-02-01 08:00</td>
+          <td><span class="badge badge-active">Active</span></td>
+          <td><button class="btn btn-warning" style="padding:5px 12px;font-size:12px" onclick="dischargePatient(3)">Discharge</button></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<script>
+  let admissions = [
+    { id: 1, patientId: 1, patientName: 'Ahmed Raza', department: 'General Ward', admittedOn: '2025-01-10 09:00', status: 'Active' },
+    { id: 2, patientId: 2, patientName: 'Fatima Malik', department: 'Orthopedics', admittedOn: '2025-01-20 11:00', status: 'Discharged' },
+    { id: 3, patientId: 3, patientName: 'Usman Tariq', department: 'Oncology', admittedOn: '2025-02-01 08:00', status: 'Active' },
+  ];
+
+  function showAlert(msg, type) {
+    const box = document.getElementById('alertBox');
+    box.textContent = msg;
+    box.className = 'alert alert-' + type;
+    box.style.display = 'block';
+    setTimeout(() => box.style.display = 'none', 3000);
+  }
+
+  function admitPatient() {
+    const patientId  = document.getElementById('patientSelect').value;
+    const deptId     = document.getElementById('departmentSelect').value;
+    const deptName   = document.getElementById('departmentSelect').selectedOptions[0]?.text;
+    const patientName = document.getElementById('patientSelect').selectedOptions[0]?.text.split(' (')[0];
+    
+    if (!patientId || !deptId) {
+      showAlert('Please select patient AND department!', 'error');
+      return;
+    }
+
+    if (admissions.find(a => a.patientId == patientId && a.status === 'Active')) {
+      showAlert('Patient already has an active admission!', 'error');
+      return;
+    }
+
+    const newId = admissions.length + 1;
+    const now = new Date().toISOString().slice(0, 16).replace('T', ' ');
+    admissions.push({
+      id: newId,
+      patientId: parseInt(patientId),
+      patientName,
+      department: deptName,
+      admittedOn: now,
+      status: 'Active'
+    });
+
+    const tbody = document.getElementById('admissionsTable');
+    const tr = document.createElement('tr');
+    tr.innerHTML = 
+      '<td>' + newId + '</td>' +
+      '<td>' + patientName + '</td>' +
+      '<td>' + deptName + '</td>' +
+      '<td>' + now + '</td>' +
+      '<td><span class="badge badge-active">Active</span></td>' +
+      '<td><button class="btn btn-warning" style="padding:5px 12px;font-size:12px" onclick="dischargePatient(' + newId + ')">Discharge</button></td>';
+    tbody.appendChild(tr);
+
+    document.getElementById('patientSelect').value = '';
+    document.getElementById('departmentSelect').value = '';
+    document.getElementById('panelSelect').value = '';
+
+    showAlert('Patient admitted successfully!', 'success');
+  }
+
+  function dischargePatient(admissionId) {
+    const admission = admissions.find(a => a.id === admissionId);
+    if (!admission) return;
+    if (admission.status === 'Discharged') {
+      showAlert('Patient is already discharged!', 'error');
+      return;
+    }
+    admission.status = 'Discharged';
+    showAlert(admission.patientName + ' discharged successfully!', 'success');
+    location.reload();
+  }
+</script>
+
+</body>
+</html>
